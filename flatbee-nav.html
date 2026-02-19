@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLATBEE — Drive Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F8F7F4;--card:#fff;--border:#E5E3DD;--txt:#1A1917;--muted:#9A9890;--yellow:#F4C542;--yshadow:#D4A82E;--accent:#D94430;--hover:#F2F0EB;--line:#D8D6D0;--indent:24px}
+body{font-family:'JetBrains Mono',monospace;background:var(--bg);color:var(--txt);min-height:100vh;padding:32px 16px}
+.c{max-width:860px;margin:0 auto}
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid var(--border)}
+.logo{width:32px;height:32px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px}
+.hdr h1{font-size:17px;font-weight:600;letter-spacing:-.3px}
+.hdr h1 span{color:var(--muted);font-weight:400}
+.search{margin-bottom:14px;position:relative}
+.search input{width:100%;padding:9px 14px 9px 36px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px;background:var(--card);color:var(--txt);outline:none}
+.search input:focus{border-color:var(--accent)}
+.search input::placeholder{color:var(--muted)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:4px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.row{display:flex;align-items:center;padding:5px 14px 5px 0;cursor:pointer;transition:background .08s;user-select:none;text-decoration:none;color:inherit}
+.row:hover{background:var(--hover)}
+.ind{display:flex;align-items:center;flex-shrink:0;padding-left:14px}
+.iu{width:var(--indent);height:30px;position:relative;flex-shrink:0}
+.iu.vl::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.cn{width:var(--indent);height:30px;position:relative;flex-shrink:0}
+.cn::before{content:'';position:absolute;left:50%;top:0;height:50%;width:1px;background:var(--line)}
+.cn::after{content:'';position:absolute;left:50%;top:50%;width:50%;height:1px;background:var(--line)}
+.cn.mid::before{height:100%}
+.tg{width:14px;height:14px;display:flex;align-items:center;justify-content:center;margin-right:4px;flex-shrink:0;transition:transform .15s;color:var(--muted)}
+.tg.open{transform:rotate(90deg)}
+.tg svg{width:8px;height:8px}
+.sp{width:18px;flex-shrink:0}
+.ico{width:20px;height:20px;margin-right:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.fi{position:relative;width:20px;height:15px}
+.fi .fb{position:absolute;bottom:0;left:0;width:20px;height:12px;background:var(--yellow);border-radius:0 2px 2px 2px}
+.fi .ft{position:absolute;top:0;left:0;width:9px;height:5px;background:var(--yshadow);border-radius:2px 2px 0 0}
+.lb{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.row[data-t="file"] .lb{font-weight:400;color:#555}
+.lnk{font-size:9px;color:var(--accent);opacity:0;transition:opacity .12s;margin-left:auto;padding-left:8px;white-space:nowrap;text-decoration:none}
+.row:hover .lnk{opacity:1}
+.ch{overflow:hidden;transition:max-height .2s ease}
+.ch.hide{max-height:0!important}
+.cnt{font-size:9px;color:var(--muted);margin-left:auto;padding-left:8px;white-space:nowrap}
+.row:hover .cnt{display:none}
+@media(max-width:600px){body{padding:16px 8px}:root{--indent:20px}.lb{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="c">
+<div class="hdr">
+<div class="logo">FB</div>
+<h1>ROOTFILE <span>FLATBEE</span></h1>
+</div>
+<div class="search">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+<input type="text" id="q" placeholder="Hledat..."/>
+</div>
+<div class="card" id="tree"></div>
+</div>
+<script>
+const D=[
+{n:"ROOTFILE FLATBEE",u:"https://drive.google.com/drive/folders/1kuuhyViket-EPT28g16e1P-Di38z7xyo",c:[
+ {n:"00_INTERNAL",u:"https://drive.google.com/drive/folders/1Atrjrm29t0_p5ACY9rfCoPc0n4oFi8p2",c:[
+  {n:"00_BRAND",u:"https://drive.google.com/drive/folders/1hEfWMeOGtUOEKIlp9YqSSqtVDt5Pkzdj"},
+  {n:"01_TÝM & HR & MANAGEMENT",u:"https://drive.google.com/drive/folders/1Kl0XiX3128KW63-Vgy6iR-ZeEoEfWqA3",c:[
+   {n:"01_SMLOUVY",u:"https://drive.google.com/drive/folders/1LdJROdRzNu6A2bmWDquSz0QxLYj4h6zj"},
+   {n:"02_MANAGEMENT",u:"https://drive.google.com/drive/folders/1nG8cjVSg7k6C9dbPqZiAoJ7dBvCi4scI"},
+   {n:"03_HIRING",u:"https://drive.google.com/drive/folders/1sC6HpHd79X_40y5xTypQxD4TdBMJ0Urs"},
+   {n:"99_ARCHIV",u:"https://drive.google.com/drive/folders/1Nq59J4vQRf_ao9ecplQ_l2m20pz-QHLy"}
+  ]},
+  {n:"02_FAKTURY A ÚČETNICTVÍ",u:"https://drive.google.com/drive/folders/1HJ1yOL9QOfVcv5xnAeg9ixxHp3qTUGS7",c:[
+   {n:"01_FAKTURY A ÚČTENKY",u:"https://drive.google.com/drive/folders/1k-m_9GbskxhGKJ4Z_ZUUMBTz3Oycv2MV"},
+   {n:"02_PODKLADY PRO ÚČETNÍCTVÍ",u:"https://drive.google.com/drive/folders/1VTnGKEd1D0YvHU9mpkUxF2A0dFh5VKk1"},
+   {n:"99_ARCHIV",u:"https://drive.google.com/drive/folders/1TwjTRypRH31aiTWy8b1I4Awk4Im5I4YH"}
+  ]},
+  {n:"03_PRÁVNÍ A FIREMNÍ DOKUMENTY",u:"https://drive.google.com/drive/folders/177WrZvh0rPuekdMZDJYoD_9tjX11Oi0m",c:[
+   {n:"01_DOKUMENTY O PARTNERSTVÍ",u:"https://drive.google.com/drive/folders/1FYDtdtQKY4goPpupogQ-vkmQwfT9fINu"},
+   {n:"02_PODEPSANÉ DOKUMENTY O PARTNERSTVÍ/SPOLUPRÁCI",u:"https://drive.google.com/drive/folders/1tr9GRtOxV-a0WZnO-3rSbeV_b3VEzn4m"},
+   {n:"03_BANKOVNÍ DOKUMENTY",u:"https://drive.google.com/drive/folders/1WTs4OhWHe3s6yc9ljioVQ9AT1AYUn5Dl"},
+   {n:"04_UVER PARTNER",u:"https://drive.google.com/drive/folders/1ksKGvnSDpbj_WGog2Hn55Ejzu_OyEkBo"},
+   {n:"05_PREHLEDY",u:"https://drive.google.com/drive/folders/1Q1CRb02GlnyFylGbZCJBO08BULa4_TZi"}
+  ]},
+  {n:"04_FINANCE, CASHFLOW, OPEX",u:"https://drive.google.com/drive/folders/1_XCNNDeNPSR7afPwPJkxfkWSboqpJOaB",c:[
+   {n:"01_CASHFLOW",u:"https://drive.google.com/drive/folders/18RbYJd_zHtQd-OTgnlK3okZi2175avur"}
+  ]},
+  {n:"05_DRAFTY, PLAYBOOKY, CHECKLISTY",u:"https://drive.google.com/drive/folders/1Gk8V2SsLWBuX1_0GkJekqd1MQAW6MpwO",c:[
+   {n:"01_DRAFTY A ŠABLONY",u:"https://drive.google.com/drive/folders/1cTelsOi-BcyXa5cH-OXERlDSwMNHy1WU"},
+   {n:"02_PLAYBOOKY A CHECKLISTY",u:"https://drive.google.com/drive/folders/1FLhN-w0qodAxEYrOzUZeZoJK5IaLNLVm"}
+  ]},
+  {n:"06_MARKETING",u:"https://drive.google.com/drive/folders/1OMOzsjS9AhFPlTROYuGppWEG-Nyjn_HU",c:[
+   {n:"00_BRAND_GUIDELINES",u:"https://drive.google.com/drive/folders/15I9tb-da2rriETbr4YtALDMNm38t0d5y"},
+   {n:"01_NEWSLETTER",u:"https://drive.google.com/drive/folders/1yev66LKNtqURFiemqZeTbA3tN7uw_k9M"},
+   {n:"02_EVENTY",u:"https://drive.google.com/drive/folders/1s4JOh_EM0nc-b-RUYvwByQIKB7n_EJS3"},
+   {n:"03_WEB",u:"https://drive.google.com/drive/folders/1nYHoF35jDOTQIMIiTQw20D6BdWCibJPC"},
+   {n:"04_OCHRANNÉ ZNÁMKY",u:"https://drive.google.com/drive/folders/1lg9Rs4qDNfWEnGLysnpar-8RX1NTPKdj"},
+   {n:"05_FLATBEE LOGA A PRVKY",u:"https://drive.google.com/drive/folders/1lIJYB0eofPU6HqG4oe3k8b_Ne1QC6q0E"}
+  ]},
+  {n:"07_PROVOZNÍ",u:"https://drive.google.com/drive/folders/1cL9xQEckAfrPFni4Ztsdm0pWyCHOKTt3",c:[
+   {n:"01_ZÁPISY ZE SCHŮZEK",u:"https://drive.google.com/drive/folders/1JSeIV0kGL6CmChYFKuI5ei-C4CVX0t68"},
+   {n:"02_PROVOZ",u:"https://drive.google.com/drive/folders/1fFK-4SuCMBhPxyj3RNC6vpSaLIYaeVcw"},
+   {n:"03_JÍZDENKY",u:"https://drive.google.com/drive/folders/15YQp-IC0W3TUA6mQsViUnW7ufe2fNQ79"}
+  ]},
+  {n:"08_DATA",u:"https://drive.google.com/drive/folders/1oxSIH5lglQBg8gozf7sMSsE9WnWHhHY5",c:[
+   {n:"DATABASE",u:"https://drive.google.com/drive/folders/1xj-VtOVeFkggX4XHzFOjQEagRAutVUCX"}
+  ]},
+  {n:"09_COUNTRIES",u:"https://drive.google.com/drive/folders/1zAKkBdzkIB6cwrXDNeOBxeOT0yXnTf3t"}
+ ]},
+ {n:"01_PROJEKTY",u:"https://drive.google.com/drive/folders/1Xz-SpK-QV55jNcDOZconjTJf_2XXnY5J",c:[
+  {n:"001_leaderboard",u:"https://drive.google.com/drive/folders/1jN3zy6HckmMd07djjBOK6PBiP_nKpvX_"},
+  {n:"01_P22",u:"https://drive.google.com/drive/folders/1nLjiESVZaEC8hnCMEjDDPMVlYqfTTFmE",c:[
+   {n:"01_AKVIZICE + FINANCOVÁNÍ",u:"https://drive.google.com/drive/folders/1TS9O05FlVr1Gz563U5ad6Ocq-NA688F8"},
+   {n:"02_PROJECT MANAGEMENT",u:"https://drive.google.com/drive/folders/1547upJjlqqkopc9MBcSF9PrXCLOyc8Md"},
+   {n:"03_PRODEJ + MARKETING",u:"https://drive.google.com/drive/folders/1kaELuXtcEr2yUYu94DxkAQW0JxDQqBJt"}
+  ]},
+  {n:"02_NS6",u:"https://drive.google.com/drive/folders/17Zu9R6l2Z9PujlUWdycfuHk_QQKqAnmD",c:[
+   {n:"01_AKVIZICE + FINANCOVÁNÍ",u:"https://drive.google.com/drive/folders/1-4HiOEIj6W0bwj-AgCBYoUF5XuUPSchB"},
+   {n:"02_PROJECT MANAGEMENT",u:"https://drive.google.com/drive/folders/11A3KmttkMvCbWWblKncE9zLM7LplWOWI"},
+   {n:"03_PRODEJ + MARKETING",u:"https://drive.google.com/drive/folders/1AKkuoe5zdXDte_EMwqP8pUD1EaMjLtQf"}
+  ]},
+  {n:"03_H83",u:"https://drive.google.com/drive/folders/1ZNo-Yzdk2zhP_ptLl7L9Seup3nFV4ZAN",c:[
+   {n:"01_AKVIZICE + FINANCOVÁNÍ",u:"https://drive.google.com/drive/folders/1rG5dceEOa57-a91CkHPZ-jLSpB21jTv2"},
+   {n:"02_H83_PROJECT MANAGEMENT",u:"https://drive.google.com/drive/folders/1t8Pke8Cqs9sBBBPZ1cnylEG7sO6CFBKz"},
+   {n:"03_PRODEJ + MARKETING",u:"https://drive.google.com/drive/folders/1PuHSbwOcEpAP8QHs6hh5TOmMuCAz0DcN"}
+  ]},
+  {n:"04_H92",u:"https://drive.google.com/drive/folders/1Hx_Hxi85bvT67EStAMVhk_CZqXl06_gr",c:[
+   {n:"01_AKVIZICE + FINANCOVÁNÍ",u:"https://drive.google.com/drive/folders/1zvrgmpJH2gBIjGQzWqnqSGUrNUCXG7DK"},
+   {n:"02_PROJECT MANAGEMENT",u:"https://drive.google.com/drive/folders/17ddAdx9DMOah9QaCuFTTEuNLu4Youyjh"},
+   {n:"03_PRODEJ + MARKETING",u:"https://drive.google.com/drive/folders/1g0kQdtu0hjANU0tXlvuu5sA7sGSW_Daw"}
+  ]},
+  {n:"93_ČESKÝ TĚŠÍN",u:"https://drive.google.com/drive/folders/1a0mlnola3M-SyVu7JwVD5sWXBebjvWlc"},
+  {n:"94_OSTRAVA",u:"https://drive.google.com/drive/folders/1uEWFaeYoU2Z8JaDS9Tu86S3wt3cLuQm-"},
+  {n:"95_USA",u:"https://drive.google.com/drive/folders/1C3Yrp9T6lVj-Hwu-EZgf3O2jPlK88qgM"},
+  {n:"96_PL",u:"https://drive.google.com/drive/folders/16mD7cO0H3Cj9KDiZQZcuk39k79lBIWlT"},
+  {n:"97_NEW PROJECT",u:"https://drive.google.com/drive/folders/1GbaHJK5wfiysDGooL-l2F8H6dEvgaZSg"},
+  {n:"98_UNDER_EVALUATION",u:"https://drive.google.com/drive/folders/1JzCXrAhrnU4IXjwZLmp6qoVBpFhBNarg",c:[
+   {n:"00_KOSTRA NA KOPÍROVÁNÍ",u:"https://drive.google.com/drive/folders/17zOk2ExTAIxuWAApl3vG1xvY6Ds3Upm7",c:[
+    {n:"00_STARTERPACK",u:"https://drive.google.com/drive/folders/1-yrxoQw1vzBuZ8rmo1p1MwCwkMuPxb7Y"},
+    {n:"01_AKVIZICE + FINANCOVÁNÍ",u:"https://drive.google.com/drive/folders/1mvPs8XFhtvGvCQleC0Cob351TAE7AYeV"},
+    {n:"02_PROJECT MANAGEMENT",u:"https://drive.google.com/drive/folders/1fSlJ17-liDPBTl_Ibx-uC3d0hM8eCHve"},
+    {n:"03_PRODEJ + MARKETING",u:"https://drive.google.com/drive/folders/1FBUUoVY6z_IgZeYhI8f9BBGIwLmtqAUy"}
+   ]},
+   {n:"01_ELIŠKY_KRÁSNOHORSKÉ_9",u:"https://drive.google.com/drive/folders/1rYZmQe-cNDhiwDX9JbB5NxqYygvqTgaI",c:[
+    {n:"00_STARTERPACK",u:"https://drive.google.com/drive/folders/1RkQZVNyOBU6vnsJR2DBCLNLXOqvaygqg",c:[
+     {n:"FOTO",u:"https://drive.google.com/drive/folders/13lHsCSN3b8SG_I9QTmqm66sYuq_xFzaK"},
+     {n:"INFO",u:"https://docs.google.com/document/d/1vLsZ-gFp1dpMt5It3bWofVtLtqUcjStnEDlWzm6WplU/edit",t:"file"}
+    ]},
+    {n:"01_AKVIZICE + FINANCOVÁNÍ",u:"https://drive.google.com/drive/folders/1QsTLSM592OXoYb0GD4Z3ORJWtgXAWUDt"},
+    {n:"02_PROJECT MANAGEMENT",u:"https://drive.google.com/drive/folders/1ARWkNfnD-82gddvl46XzfRoPosbg3blr"},
+    {n:"03_PRODEJ + MARKETING",u:"https://drive.google.com/drive/folders/1OYzmBqh01W9zpF77F81iBRve_vdNeexe"}
+   ]},
+   {n:"02_VELKÉ_PŘÍLEPY",u:"https://drive.google.com/drive/folders/1vMj1d7JelDwr2IcBrxJonsnIxrDUsbQ_"},
+   {n:"03_Zlín",u:"https://drive.google.com/drive/folders/1UKlEcbRFyKV-t2qnKGRs6e92TQVnMzsf"},
+   {n:"06_CIMBURKOVA_22",u:"https://drive.google.com/drive/folders/1AJhbcCc_M6CEAridgTsJA3QAS6jCV84V"},
+   {n:"07_Mikulase z Husi 10",u:"https://drive.google.com/drive/folders/10FC27treCV7xPtPrkkmhdlh4Wa1xVOtf"},
+   {n:"13_V HODKOVIČKÁCH",u:"https://drive.google.com/drive/folders/1Nw6M0D1y3mvx4BxRODQtb3Z7pioOLt4q"},
+   {n:"17_MYSLIKOVA_28",u:"https://drive.google.com/drive/folders/1NoZA4IwPyhiNrnYnoN74LPhHscJbUM3r"},
+   {n:"20_Mojmirova 13",u:"https://drive.google.com/drive/folders/1ebZfz5rdV975512RBYEjazeloVKuS-qo"},
+   {n:"21_BOŽETĚCHOVA",u:"https://drive.google.com/drive/folders/1QjenSxfS8tzhNn9y9-yVwAc2q-GDctnw"},
+   {n:"22_KAVCI_HORY",u:"https://drive.google.com/drive/folders/1lVEslvL-bOr2bn4HzVWxxCxsGZ6H16Vt"},
+   {n:"23_28.pluk27",u:"https://drive.google.com/drive/folders/1l40EIlNeJLvzW3eav-OmNTNrfhsYqkvC"},
+   {n:"26_Kreso25",u:"https://drive.google.com/drive/folders/1H0JqJliif5jKTzhFZv3tPA4CjWsuNB7H"},
+   {n:"27_Halkova_9",u:"https://drive.google.com/drive/folders/1I3oIaOGj-w4plAbGM824Yhr0mcH_FNNW"},
+   {n:"29_Na BP 38",u:"https://drive.google.com/drive/folders/1spbx3yPXgttwti7E8hoHyRNWY0IdBHq6"},
+   {n:"30_Havirov_Panelaky",u:"https://drive.google.com/drive/folders/1oaepbIiirYK_mRb3URjgFgyCaQZjr-BZ"},
+   {n:"34_Kratkeho 4",u:"https://drive.google.com/drive/folders/1MxDWR86dDrnzpSmXcsmkxPqGNUNlccZB"},
+   {n:"35_Pernerova 22",u:"https://drive.google.com/drive/folders/1fWtE4EG-jvwWd70hzrKTnXoq5VeSHZYS"},
+   {n:"36_Rokycanova 10",u:"https://drive.google.com/drive/folders/1IrC7B3qJoS3uBLK2Usscd8w-qSor3PrG"},
+   {n:"37_V Olsinach 29",u:"https://drive.google.com/drive/folders/1jKF6oxp3m6_OgQSge43Ca5_2buHDW3S4"},
+   {n:"98_Internship calculation",u:"https://drive.google.com/drive/folders/1pQ9A35qkw2NScZNUi3yy6kVrvxdBhwo2"},
+   {n:"99_ARCHIV",u:"https://drive.google.com/drive/folders/1DdHkNV5W6VRQ-dkOzqA-dz3ob6XdUXE8"}
+  ]},
+  {n:"99_ARCHIV",u:"https://drive.google.com/drive/folders/1atI2uyHt5H2nFV22RxbTmi-TIMOEkKiu"}
+ ]},
+ {n:"02_TEAM_ACQUISITION",u:"https://drive.google.com/drive/folders/1QSoeTjnhFBZSGi_37Lk8o0zxbIFAAkVg",c:[
+  {n:"Ondrej David",u:"https://drive.google.com/drive/folders/13SV0NdyLNEO0zKznm_NixYhiyWdy95BF"},
+  {n:"Petr Mach",u:"https://drive.google.com/drive/folders/10vJxm2MJtEDefpD-9TgPF102xREzdHHB"}
+ ]},
+ {n:"98_K ROZTŘÍZENÍ!!!!",u:"https://drive.google.com/drive/folders/1XeVJ_pMtxDbtrUQ4Ayu5PyrKypqIY9OY"}
+]}
+];
+
+const arrow='<svg viewBox="0 0 10 10" fill="currentColor"><path d="M3 1l5 4-5 4V1z"/></svg>';
+
+function folderIcon(){return '<div class="fi"><div class="ft"></div><div class="fb"></div></div>'}
+function docIcon(){return '<svg width="16" height="20" viewBox="0 0 18 22" fill="none"><path d="M11 0H3a3 3 0 00-3 3v16a3 3 0 003 3h12a3 3 0 003-3V7l-7-7z" fill="#4285F4"/><path d="M11 0v4a3 3 0 003 3h4L11 0z" fill="#85B2F9"/><rect x="4" y="10" width="10" height="1.2" rx=".4" fill="white" opacity=".8"/><rect x="4" y="13" width="8" height="1.2" rx=".4" fill="white" opacity=".6"/></svg>'}
+
+function build(nodes,par,depth,lines){
+ nodes.forEach((nd,i)=>{
+  const last=i===nodes.length-1;
+  const kids=nd.c||[];
+  const hasKids=kids.length>0;
+  const isFile=nd.t==='file';
+
+  const row=document.createElement('div');
+  row.className='row';
+  row.dataset.t=isFile?'file':'folder';
+  row.dataset.name=nd.n.toLowerCase();
+
+  let h='<span class="ind">';
+  for(let d=0;d<depth;d++) h+=`<span class="iu${lines[d]?' vl':''}"></span>`;
+  h+=`<span class="cn${last?'':' mid'}"></span></span>`;
+
+  if(hasKids) h+=`<span class="tg">${arrow}</span>`;
+  else h+='<span class="sp"></span>';
+
+  h+=`<span class="ico">${isFile?docIcon():folderIcon()}</span>`;
+  h+=`<span class="lb">${nd.n}</span>`;
+  if(hasKids) h+=`<span class="cnt">${kids.length}</span>`;
+  h+=`<a class="lnk" href="${nd.u}" target="_blank" onclick="event.stopPropagation()">↗ Otevřít</a>`;
+
+  row.innerHTML=h;
+  par.appendChild(row);
+
+  if(hasKids){
+   const ch=document.createElement('div');
+   ch.className='ch hide';
+   par.appendChild(ch);
+   build(kids,ch,depth+1,[...lines,!last]);
+   row.addEventListener('click',e=>{
+    e.stopPropagation();
+    const tg=row.querySelector('.tg');
+    if(ch.classList.contains('hide')){
+     ch.classList.remove('hide');
+     ch.style.maxHeight=ch.scrollHeight+'px';
+     setTimeout(()=>ch.style.maxHeight='none',220);
+     tg.classList.add('open');
+    }else{
+     ch.style.maxHeight=ch.scrollHeight+'px';
+     requestAnimationFrame(()=>ch.classList.add('hide'));
+     tg.classList.remove('open');
+    }
+   });
+  }else{
+   row.addEventListener('click',()=>window.open(nd.u,'_blank'));
+  }
+ });
+}
+
+const root=document.getElementById('tree');
+build(D,root,0,[]);
+
+// Auto-open first level
+root.querySelectorAll(':scope > .row').forEach(r=>{
+ const ch=r.nextElementSibling;
+ if(ch&&ch.classList.contains('ch')){
+  ch.classList.remove('hide');ch.style.maxHeight='none';
+  const tg=r.querySelector('.tg');if(tg)tg.classList.add('open');
+ }
+});
+
+// Search
+document.getElementById('q').addEventListener('input',e=>{
+ const v=e.target.value.toLowerCase().trim();
+ const rows=root.querySelectorAll('.row');
+ if(!v){rows.forEach(r=>r.style.display='');root.querySelectorAll('.ch').forEach(c=>{c.classList.add('hide');c.style.maxHeight=null});
+  root.querySelectorAll(':scope > .row').forEach(r=>{const ch=r.nextElementSibling;if(ch&&ch.classList.contains('ch')){ch.classList.remove('hide');ch.style.maxHeight='none';const tg=r.querySelector('.tg');if(tg)tg.classList.add('open')}});
+  rows.forEach(r=>{const lb=r.querySelector('.lb');lb.innerHTML=lb.textContent});return}
+ root.querySelectorAll('.ch.hide').forEach(c=>{c.classList.remove('hide');c.style.maxHeight='none'});
+ root.querySelectorAll('.tg').forEach(t=>t.classList.add('open'));
+ const re=new RegExp(`(${v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi');
+ rows.forEach(r=>{
+  const nm=r.dataset.name||'';
+  const lb=r.querySelector('.lb');
+  if(nm.includes(v)){r.style.display='';lb.innerHTML=lb.textContent.replace(re,'<mark style="background:#FCE4A8;border-radius:2px;padding:0 1px">$1</mark>')}
+  else{r.style.display='none';lb.innerHTML=lb.textContent}
+ });
+});
+</script>
+</body>
+</html>
